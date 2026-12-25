@@ -1,558 +1,338 @@
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#07111f">
-<title>Darussalam Music</title>
+<meta name="theme-color" content="#003b2d">
+<title>AIRA MP3 - Music Player</title>
 
 <style>
-* {
-  box-sizing: border-box;
+*{box-sizing:border-box}
+body{
+ margin:0;
+ font-family:Arial,sans-serif;
+ color:#fff;
+ background:linear-gradient(145deg,#001c16,#00432f,#001b15);
+ min-height:100vh;
+ overflow:hidden;
 }
-
-body {
-  margin: 0;
-  background: #07111f;
-  color: #f1f5f9;
-  font-family: Arial, sans-serif;
+button{font:inherit;cursor:pointer}
+.app{
+ width:100%;max-width:480px;height:100dvh;
+ margin:auto;position:relative;overflow:hidden;
+ background:linear-gradient(160deg,#003b2b,#001b15 75%);
 }
-
-button, input {
-  font: inherit;
+.screen{
+ position:absolute;inset:0;overflow-y:auto;
+ padding:20px 17px 28px;
+ transition:transform .38s ease,visibility .38s;
+ scrollbar-width:thin;
 }
-
-.app {
-  width: 100%;
-  max-width: 1000px;
-  margin: auto;
-  padding: 14px;
+#playerScreen{transform:translateX(0);visibility:visible}
+#playlistPanel{
+ transform:translateX(100%);
+ visibility:hidden;
+ background:linear-gradient(160deg,#00432f,#001b15);
 }
-
-.top {
-  text-align: center;
-  padding: 10px 0 18px;
+#playlistPanel:not(.hidden){
+ transform:translateX(0);visibility:visible;
 }
-
-.top h1 {
-  margin: 0;
-  font-size: 24px;
-  color: #38bdf8;
+#playlistPanel.hidden{
+ transform:translateX(100%);visibility:hidden;
 }
-
-.top p {
-  margin: 6px 0 0;
-  color: #94a3b8;
-  font-size: 12px;
+.header{
+ display:flex;align-items:center;justify-content:center;
+ gap:12px;margin:8px 0 18px;
 }
-
-.layout {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 16px;
-  align-items: start;
+.avatar{
+ width:76px;height:76px;border-radius:50%;
+ border:3px solid #e7bd50;object-fit:cover;
+ background:#315b49;
 }
-
-.panel, .player {
-  background: #111e30;
-  border: 1px solid #26374d;
-  border-radius: 18px;
-  padding: 16px;
-  min-width: 0;
+.brand h1{
+ margin:0;font-size:29px;letter-spacing:1px;
 }
-
-.player {
-  text-align: center;
+.brand h1 span{color:#f5ca55}
+.brand p{margin:5px 0 0;color:#e6dcbf;font-size:14px}
+.gold-line{
+ height:3px;width:80%;margin:0 auto 22px;
+ background:linear-gradient(90deg,transparent,#eac451,transparent);
 }
-
-.art {
-  width: 180px;
-  height: 180px;
-  max-width: 65%;
-  object-fit: cover;
-  border-radius: 18px;
-  background: #1e293b;
-  margin: 0 auto 14px;
-  display: block;
+.cover{
+ width:220px;height:220px;max-width:68vw;
+ margin:0 auto 15px;display:block;
+ border:4px solid #e9c65d;border-radius:24px;
+ object-fit:cover;background:#174c3a;
+ box-shadow:0 8px 25px #0008;
 }
-
-#title {
-  font-size: 19px;
-  font-weight: bold;
-  margin: 8px 0 4px;
-  overflow-wrap: anywhere;
+.song-info{text-align:center;margin-bottom:18px}
+.song-info h2{font-size:21px;margin:8px 0}
+.song-info p{font-size:14px;color:#d4dfd7;margin:0}
+.seek-area{margin:0 5px}
+input[type=range]{
+ width:100%;accent-color:#f4c84d;cursor:pointer;
 }
-
-#artist {
-  color: #94a3b8;
-  font-size: 13px;
-  margin-bottom: 16px;
+.time{
+ display:flex;justify-content:space-between;
+ font-size:13px;margin-top:4px;color:#eee;
 }
-
-.seek-area {
-  margin-top: 16px;
+.controls{
+ display:flex;align-items:center;
+ justify-content:space-around;margin:22px 0;
 }
-
-input[type="range"] {
-  width: 100%;
-  accent-color: #38bdf8;
+.control{
+ border:0;background:transparent;color:white;
+ font-size:27px;padding:8px;
 }
-
-.time {
-  display: flex;
-  justify-content: space-between;
-  color: #94a3b8;
-  font-size: 11px;
+.control.main{
+ width:68px;height:68px;border-radius:50%;
+ background:linear-gradient(145deg,#ffe17a,#e6ae22);
+ color:#173326;font-size:29px;
+ box-shadow:0 4px 15px #0006;
 }
-
-.controls {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  margin: 16px 0;
-  flex-wrap: wrap;
+.control.stop{font-size:24px}
+.action-row{
+ display:flex;gap:10px;margin:16px 0;
 }
-
-.btn {
-  border: 0;
-  border-radius: 12px;
-  padding: 11px 14px;
-  background: #24364c;
-  color: white;
-  cursor: pointer;
+.action{
+ flex:1;padding:14px 8px;border-radius:16px;
+ color:white;border:1.5px solid #e9c65d;
+ background:#064b36;font-weight:bold;font-size:15px;
 }
-
-.btn:active {
-  transform: scale(.96);
+.action:active,.control:active{opacity:.7}
+.volume-row{
+ display:flex;align-items:center;gap:10px;
+ margin:15px 3px;
 }
-
-.btn-main {
-  background: #0284c7;
-  font-weight: bold;
+.volume-row input{flex:1}
+.eq-box{
+ background:#073b2c;border:1px solid #b9973c;
+ padding:14px;border-radius:16px;margin-top:15px;
 }
-
-.btn-stop {
-  background: #b91c1c;
+.eq-box h3{margin:0 0 10px;color:#f4d16b}
+.eq-band{margin:12px 0;font-size:13px}
+.eq-band label{display:flex;justify-content:space-between}
+.eq-band input{width:100%}
+.bottom-wave{
+ text-align:center;color:#41d58d;
+ font-size:27px;letter-spacing:5px;margin:18px 0;
 }
-
-.btn-small {
-  padding: 9px 12px;
-  font-size: 12px;
+.section-title{
+ display:flex;align-items:center;gap:12px;
+ margin:5px 0 20px;
 }
-
-.secondary {
-  display: flex;
-  justify-content: center;
-  gap: 9px;
-  flex-wrap: wrap;
-  margin: 12px 0;
+.back{
+ border:1px solid #e7c45a;background:#06432f;
+ color:white;border-radius:12px;padding:10px 14px;
 }
-
-.volume-area {
-  margin-top: 12px;
-  text-align: left;
-  color: #cbd5e1;
-  font-size: 12px;
+.section-title h2{margin:0;font-size:23px}
+.playlist-sub{text-align:center;color:#e6d5a1;margin-bottom:16px}
+#playlist{
+ display:flex;flex-direction:column;gap:8px;
+ padding-bottom:15px;
 }
-
-.eq-panel {
-  margin-top: 14px;
-  text-align: left;
+.track-item{
+ display:flex;align-items:center;gap:11px;
+ padding:10px;border-radius:13px;
+ background:#06412f;border:1px solid #24664b;
 }
-
-.eq-panel h3 {
-  font-size: 14px;
-  margin: 0;
+.track-item img{
+ width:53px;height:53px;object-fit:cover;
+ border-radius:9px;background:#285b43;
 }
-
-.eq-controls {
-  display: flex;
-  justify-content: space-between;
-  gap: 8px;
-  align-items: center;
-  flex-wrap: wrap;
+.track-item .track-text{flex:1;min-width:0}
+.track-item strong{
+ display:block;font-size:14px;
+ white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
 }
-
-.eq-controls label {
-  font-size: 12px;
+.track-item small{display:block;color:#c9d7cd;margin-top:5px}
+.track-item button{
+ background:transparent;color:#f5d16a;
+ border:1px solid #c5a64a;border-radius:50%;
+ width:35px;height:35px;
 }
-
-.eq {
-  display: block;
-  padding-top: 12px;
+.playlist-actions{
+ display:flex;gap:10px;margin:15px 0;
 }
-
-.eq.hidden {
-  display: none;
+.playlist-actions button{
+ flex:1;padding:13px 5px;border-radius:14px;
+ border:1px solid #e6c45a;background:#075039;
+ color:white;font-weight:bold;
 }
-
-.eq label {
-  display: block;
-  color: #cbd5e1;
-  font-size: 12px;
-  margin-bottom: 8px;
-}
-
-.eq input {
-  display: block;
-  margin: 5px 0 12px;
-}
-
-.primary-actions {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
-  margin-bottom: 14px;
-}
-
-.primary-actions button {
-  width: 100%;
-  padding: 13px 8px;
-  font-weight: bold;
-  background: #075985;
-  border: 1px solid #0ea5e9;
-}
-
-.section-title {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 12px;
-}
-
-.section-title h2 {
-  font-size: 17px;
-  margin: 0;
-}
-
-#count {
-  color: #38bdf8;
-  font-size: 12px;
-}
-
-.actions {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-  margin-bottom: 12px;
-}
-
-.actions label {
-  display: inline-block;
-  background: #24364c;
-  padding: 10px 12px;
-  border-radius: 10px;
-  font-size: 12px;
-  cursor: pointer;
-}
-
-.actions input {
-  display: none;
-}
-
-#list {
-  max-height: 420px;
-  overflow-y: auto;
-}
-
-.track {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 12px;
-  border-bottom: 1px solid #26374d;
-  cursor: pointer;
-}
-
-.track.selected {
-  background: #18334b;
-}
-
-.thumb {
-  width: 42px;
-  height: 42px;
-  flex-shrink: 0;
-  display: grid;
-  place-items: center;
-  overflow: hidden;
-  border-radius: 8px;
-  background: #24364c;
-  color: #38bdf8;
-}
-
-.thumb img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.track-info {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.track-info strong {
-  font-size: 13px;
-  overflow-wrap: anywhere;
-}
-
-.track-info small {
-  color: #94a3b8;
-  font-size: 11px;
-  overflow-wrap: anywhere;
-}
-
-.track button {
-  border: 0;
-  border-radius: 8px;
-  padding: 8px;
-  background: #24364c;
-  color: white;
-  cursor: pointer;
-}
-
-.track button:last-child {
-  color: #f87171;
-}
-
-.empty {
-  padding: 20px 8px;
-  color: #94a3b8;
-  text-align: center;
-  font-size: 13px;
-}
-
-.hidden {
-  display: none !important;
-}
-
-.toast {
-  position: fixed;
-  bottom: 20px;
-  left: 50%;
-  transform: translateX(-50%);
-  background: #1e293b;
-  color: white;
-  padding: 10px 16px;
-  border-radius: 12px;
-  display: none;
-  z-index: 100;
-  max-width: 90%;
-  text-align: center;
-}
-
-@media (max-width: 700px) {
-  .app {
-    padding: 8px;
-  }
-
-  .top {
-    padding: 6px 0 10px;
-  }
-
-  .top h1 {
-    font-size: 21px;
-  }
-
-  .layout {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-  }
-
-  .player {
-    position: sticky;
-    top: 0;
-    z-index: 20;
-    width: 100%;
-    padding: 10px;
-    border-radius: 0 0 16px 16px;
-    box-shadow: 0 5px 18px #0008;
-  }
-
-  .art {
-    width: 68px;
-    height: 68px;
-    max-width: none;
-    margin: 0 auto 6px;
-    border-radius: 12px;
-  }
-
-  #title {
-    font-size: 15px;
-    margin: 4px 0;
-  }
-
-  #artist {
-    font-size: 11px;
-    margin-bottom: 6px;
-  }
-
-  .seek-area {
-    margin-top: 5px;
-  }
-
-  .controls {
-    gap: 6px;
-    margin: 8px 0;
-  }
-
-  .controls .btn {
-    padding: 9px 10px;
-  }
-
-  .secondary {
-    margin: 6px 0;
-  }
-
-  .secondary .btn {
-    padding: 7px 10px;
-  }
-
-  .volume-area {
-    margin-top: 5px;
-  }
-
-  .panel {
-    width: 100%;
-  }
-
-  #list {
-    max-height: 55vh;
-  }
-}
+.playlist-actions .add{background:#e9bd42;color:#17291f}
+#fileInput,#folderInput,#coverInput{display:none}
+.footer{text-align:center;color:#9bb8a7;font-size:11px;padding:15px}
 </style>
 </head>
 
 <body>
-<main class="app">
+<div class="app">
 
-<header class="top">
-  <h1>🎵 DARUSSALAM MUSIC</h1>
-  <p>Teman Murottal, Nasyid dan Musik Islami</p>
-</header>
+<!-- LAYAR PEMUTAR MUSIK -->
+<section class="screen" id="playerScreen">
 
-<div class="layout">
-
-<section class="player">
-
-  <img id="art" class="art" src="" alt="Cover Musik">
-
-  <div id="title">Belum ada lagu diputar</div>
-  <div id="artist">Darussalam Music Player</div>
-
-  <div class="seek-area">
-    <input id="seek" type="range" min="0" max="1000" value="0">
-    <div class="time">
-      <span id="elapsed">00:00</span>
-      <span id="total">00:00</span>
-    </div>
+ <header class="header">
+  <img class="avatar" id="airaAvatar"
+   src="aira.png" alt="Aira">
+  <div class="brand">
+   <h1>AIRA <span>MP3</span></h1>
+   <p>Music Player</p>
   </div>
+ </header>
 
-  <div class="controls">
-    <button id="shuffle" class="btn" title="Acak">🔀</button>
-    <button id="prev" class="btn" title="Sebelumnya">⏮</button>
-    <button id="play" class="btn btn-main" title="Play/Pause">▶</button>
-    <button id="stop" class="btn btn-stop" title="Stop">⏹</button>
-    <button id="next" class="btn" title="Berikutnya">⏭</button>
-    <button id="repeat" class="btn" title="Ulangi">🔁</button>
+ <div class="gold-line"></div>
+
+ <img id="art" class="cover"
+ src="cover.jpg" alt="Cover lagu">
+
+ <div class="song-info">
+  <h2 id="title">Selamat Datang di AIRA MP3</h2>
+  <p id="artist">Pilih lagu untuk mulai mendengarkan</p>
+ </div>
+
+ <div class="seek-area">
+  <input id="seek" type="range" min="0" max="100" value="0">
+  <div class="time">
+   <span id="currentTime">00:00</span>
+   <span id="duration">00:00</span>
   </div>
+ </div>
 
-  <div class="secondary">
-    <button id="speed" class="btn btn-small">1x</button>
-    <button id="volumeBtn" class="btn btn-small">🔊 Volume</button>
-    <button id="editCover" class="btn btn-small">🖼 Cover</button>
+ <div class="controls">
+  <button class="control" id="shuffle" title="Acak">🔀</button>
+  <button class="control" id="prev" title="Sebelumnya">⏮</button>
+  <button class="control main" id="playPause" title="Play/Pause">▶</button>
+  <button class="control stop" id="stop" title="Stop">■</button>
+  <button class="control" id="next" title="Berikutnya">⏭</button>
+  <button class="control" id="repeat" title="Ulangi">🔁</button>
+ </div>
+
+ <div class="action-row">
+  <button class="action" id="playlistToggle">♫ Playlist ☰</button>
+  <button class="action" id="eqPanelToggle">☷ Equalizer</button>
+ </div>
+
+ <div class="volume-row">
+  <span>🔊</span>
+  <input id="volume" type="range" min="0" max="1"
+   step="0.01" value="1">
+  <span>100%</span>
+ </div>
+
+ <div id="eq" class="eq-box hidden">
+  <h3>♫ Equalizer</h3>
+  <label><input id="eqToggle" type="checkbox"> Aktifkan Equalizer</label>
+
+  <div class="eq-band">
+   <label>60 Hz <span id="eqValue0">0 dB</span></label>
+   <input data-band="0" type="range" min="-12" max="12" value="0">
   </div>
-
-  <div class="volume-area">
-    <label for="volume">Volume</label>
-    <input id="volume" type="range" min="0" max="1" step="0.01" value="1">
+  <div class="eq-band">
+   <label>230 Hz <span id="eqValue1">0 dB</span></label>
+   <input data-band="1" type="range" min="-12" max="12" value="0">
   </div>
+  <div class="eq-band">
+   <label>910 Hz <span id="eqValue2">0 dB</span></label>
+   <input data-band="2" type="range" min="-12" max="12" value="0">
+  </div>
+  <div class="eq-band">
+   <label>3.6 kHz <span id="eqValue3">0 dB</span></label>
+   <input data-band="3" type="range" min="-12" max="12" value="0">
+  </div>
+  <div class="eq-band">
+   <label>14 kHz <span id="eqValue4">0 dB</span></label>
+   <input data-band="4" type="range" min="-12" max="12" value="0">
+  </div>
+  <button class="action" id="eqReset">Reset Equalizer</button>
+ </div>
 
-  <section class="panel eq-panel">
-    <div class="eq-controls">
-      <h3>🎚 Equalizer</h3>
-
-      <label>
-        <input type="checkbox" id="eqToggle" checked>
-        Aktifkan
-      </label>
-
-      <button id="eqReset" class="btn btn-small">Reset</button>
-    </div>
-
-    <div id="eq" class="eq">
-      <label>Bass
-        <input type="range" data-band="0" min="-12" max="12" value="0">
-      </label>
-
-      <label>Low Mid
-        <input type="range" data-band="1" min="-12" max="12" value="0">
-      </label>
-
-      <label>Mid
-        <input type="range" data-band="2" min="-12" max="12" value="0">
-      </label>
-
-      <label>High Mid
-        <input type="range" data-band="3" min="-12" max="12" value="0">
-      </label>
-
-      <label>Treble
-        <input type="range" data-band="4" min="-12" max="12" value="0">
-      </label>
-    </div>
-  </section>
-
+ <div class="bottom-wave">▂ ▄ ▆ ▇ ▆ ▄ ▂ ▄ ▆ ▇</div>
+ <div class="footer">AIRA MP3 • Music Player</div>
 </section>
 
-<section>
 
-  <div class="primary-actions">
-    <button id="scanAudio" class="btn">📂 Scan Audio</button>
-    <button id="playlistToggle" class="btn">🎶 Playlist</button>
-  </div>
+<!-- LAYAR PLAYLIST -->
+<section class="screen hidden" id="playlistPanel">
 
-  <section id="playlistPanel" class="panel section">
-    <div class="section-title">
-      <h2>Daftar Lagu</h2>
-      <span id="count">0 lagu</span>
-    </div>
+ <div class="section-title">
+  <button class="back" id="backPlayer">← Kembali</button>
+  <h2>♫ Playlist</h2>
+ </div>
 
-    <div class="actions">
-      <label for="files">➕ Tambah Lagu
-        <input id="files" type="file" accept="audio/*" multiple>
-      </label>
+ <div class="playlist-sub">
+  Daftar Lagu AIRA MP3
+ </div>
 
-      <label for="folder">📁 Tambah Folder
-        <input id="folder" type="file" accept="audio/*" webkitdirectory multiple>
-      </label>
-    </div>
+ <div id="playlist"></div>
 
-    <div id="list"></div>
+ <div class="playlist-actions">
+  <button class="add" id="manualAdd">＋ Tambah Audio</button>
+  <button id="scanAudio">▣ Scan Audio</button>
+ </div>
 
-    <button id="clear" class="btn btn-small" style="margin-top:12px">
-      🗑 Bersihkan Playlist
-    </button>
-  </section>
+ <div class="playlist-actions">
+  <button id="folderAdd">▤ Tambah Folder</button>
+  <button id="clearPlaylist">Hapus Playlist</button>
+ </div>
 
+ <input id="fileInput" type="file" accept="audio/*" multiple>
+ <input id="folderInput" type="file" accept="audio/*" webkitdirectory multiple>
+ <input id="coverInput" type="file" accept="image/*">
+
+ <div class="footer">Pilih lagu untuk kembali ke pemutar musik</div>
 </section>
-
-</div>
-</main>
 
 <audio id="audio" preload="metadata"></audio>
 
-<div class="toast" id="toast"></div>
+</div>
 
-<input id="coverFile" type="file" accept="image/*" hidden>
+<script src="app.js"></script>
 
-<script src="./app.js"></script>
+<script>
+const eqPanel = document.getElementById("eq");
+const eqButton = document.getElementById("eqPanelToggle");
+
+eqButton.addEventListener("click",()=>{
+ eqPanel.classList.toggle("hidden");
+ eqButton.textContent =
+ eqPanel.classList.contains("hidden")
+ ? "☷ Equalizer" : "☷ Tutup Equalizer";
+});
+
+// Kembali dari playlist ke pemutar
+document.getElementById("backPlayer").addEventListener("click",()=>{
+ document.getElementById("playlistToggle").click();
+});
+
+// Setelah lagu dipilih, kembali ke layar pemutar
+document.getElementById("playlist").addEventListener("click",(event)=>{
+ const item = event.target.closest(".track-item");
+ if(item){
+  setTimeout(()=>{
+   document.getElementById("playlistPanel").classList.add("hidden");
+  },150);
+ }
+});
+
+// Tombol tambah audio
+document.getElementById("manualAdd").addEventListener("click",()=>{
+ document.getElementById("fileInput").click();
+});
+
+// Tambah folder
+document.getElementById("folderAdd").addEventListener("click",()=>{
+ document.getElementById("folderInput").click();
+});
+
+// Nilai equalizer
+document.querySelectorAll("[data-band]").forEach(slider=>{
+ slider.addEventListener("input",()=>{
+  const index=slider.dataset.band;
+  document.getElementById("eqValue"+index).textContent=
+   slider.value+" dB";
+ });
+});
+</script>
+
 </body>
 </html>
