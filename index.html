@@ -10,7 +10,7 @@
 *{box-sizing:border-box}
 html,body{margin:0;width:100%;height:100%;overflow:hidden}
 body{font-family:Arial,sans-serif;color:#fff;background:var(--deep)}
-button,input{font:inherit}
+button,input,select{font:inherit}
 button{cursor:pointer}
 .app{position:relative;width:100%;max-width:480px;height:100dvh;margin:auto;overflow:hidden;background:radial-gradient(ellipse at 50% 0,#126047 0,var(--green) 48%,var(--deep) 100%)}
 .main{height:100%;overflow-y:auto;padding:16px 17px 28px;scrollbar-width:thin}
@@ -21,7 +21,6 @@ button{cursor:pointer}
 .brand h1 span{color:var(--gold)}
 .brand p{margin:4px 0 0;color:#d5e4dc;font-size:12px}
 .icon-btn{width:43px;height:43px;border-radius:13px;border:1px solid var(--gold);background:#064532;color:#fff;font-size:20px}
-.top-actions{display:flex;gap:8px}
 .gold-line{height:2px;background:linear-gradient(90deg,transparent,var(--gold),transparent);margin-bottom:22px}
 .cover{display:block;width:min(62vw,230px);height:min(62vw,230px);margin:0 auto 16px;border:3px solid var(--gold);border-radius:23px;object-fit:cover;background:#164b39;box-shadow:0 10px 28px #0008}
 .song{text-align:center;margin:0 auto 17px}
@@ -57,13 +56,19 @@ input[type=range]{accent-color:var(--gold);width:100%}
 .presets button.selected{background:var(--gold);color:#17291f;border-color:var(--gold)}
 .reset{width:100%;padding:12px;border:1px solid var(--gold);border-radius:13px;background:#064532;color:white;margin-top:10px}
 .playlist-sub{text-align:center;color:#e6d5a1;font-size:13px;margin:-8px 0 15px}
+.playlist-manager{padding:12px;border:1px solid #6b9b7c;border-radius:13px;background:#003b2d;margin-bottom:14px}
+.playlist-manager label{display:block;font-size:12px;color:#d9e8df;margin-bottom:7px}
+.playlist-manager select,.playlist-manager input{width:100%;padding:11px;border-radius:9px;border:1px solid #9cbd9f;background:#f4f7f1;color:#183326;margin-bottom:9px}
+.playlist-actions{display:flex;gap:7px}
+.playlist-actions button{flex:1;padding:10px 5px;border:1px solid var(--gold);border-radius:10px;background:#07513a;color:white;font-size:12px;font-weight:bold}
+.playlist-actions button.gold{background:var(--gold);color:#17291f}
 #playlist{display:flex;flex-direction:column;gap:8px}
 .track{display:flex;align-items:center;gap:10px;padding:9px;border:1px solid #286b4d;border-radius:12px;background:#003b2d}
 .track img{width:48px;height:48px;object-fit:cover;border-radius:8px;background:#24533e}
 .track-info{flex:1;min-width:0}
 .track-info strong{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .track-info small{display:block;color:#c7d9ce;font-size:11px;margin-top:4px}
-.track-play,.track-delete{border:1px solid #c9a847;background:transparent;color:var(--gold);border-radius:50%;width:34px;height:34px}
+.track-play,.track-delete,.track-add{border:1px solid #c9a847;background:transparent;color:var(--gold);border-radius:50%;width:34px;height:34px;flex-shrink:0}
 .track.current{border-color:var(--gold);background:#0b5a40}
 .utility{display:flex;gap:8px;margin-top:14px}
 .utility button{font-size:12px;padding:12px 5px}
@@ -130,6 +135,19 @@ input[type=file]{display:none}
  <aside class="drawer right" id="playlistDrawer" aria-hidden="true">
   <div class="drawer-head"><h2>♫ Playlist</h2><button class="close" id="closePlaylist">×</button></div>
   <div class="playlist-sub" id="playlistCount">Daftar lagu</div>
+
+  <section class="playlist-manager">
+   <label for="playlistSelect">Pilih daftar lagu</label>
+   <select id="playlistSelect">
+    <option value="all">Semua Lagu</option>
+   </select>
+   <input id="newPlaylistName" type="text" placeholder="Nama playlist baru">
+   <div class="playlist-actions">
+    <button class="gold" id="createPlaylist">＋ Buat Playlist</button>
+    <button id="addCurrentToPlaylist">＋ Simpan Lagu Aktif</button>
+   </div>
+  </section>
+
   <div id="playlist"><div class="empty">Belum ada lagu. Tambahkan audio atau scan perangkat.</div></div>
   <div class="utility">
    <button class="add" id="manualAdd">＋ Tambah Audio</button>
