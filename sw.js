@@ -1,10 +1,12 @@
-
-const CACHE_NAME = "darussalam-music-v5";
+const CACHE_NAME = "aira-mp3-v1";
 
 const CORE_FILES = [
   "./",
   "./index.html",
-  "./manifest.json"
+  "./app.js",
+  "./manifest.json",
+  "./aira.png",
+  "./cover.jpg"
 ];
 
 self.addEventListener("install", event => {
@@ -19,6 +21,7 @@ self.addEventListener("install", event => {
       }
     })
   );
+
   self.skipWaiting();
 });
 
@@ -28,13 +31,14 @@ self.addEventListener("activate", event => {
       Promise.all(
         keys
           .filter(key =>
-            key.startsWith("darussalam-music-") &&
+            key.startsWith("aira-mp3-") &&
             key !== CACHE_NAME
           )
           .map(key => caches.delete(key))
       )
     )
   );
+
   self.clients.claim();
 });
 
@@ -44,7 +48,9 @@ self.addEventListener("fetch", event => {
   if (
     request.method !== "GET" ||
     new URL(request.url).origin !== self.location.origin
-  ) return;
+  ) {
+    return;
+  }
 
   if (request.mode === "navigate") {
     event.respondWith(
@@ -53,6 +59,7 @@ self.addEventListener("fetch", event => {
           await caches.match("./index.html");
       })
     );
+
     return;
   }
 
