@@ -7,7 +7,10 @@ const audio = $("audio");
 let tracks = [];
 let currentIndex = -1;
 let shuffleOn = false;
-let repeatOn = false;
+
+// 0 = Off, 1 = One, 2 = All
+let repeatMode = 0;
+
 let nativePlaying = false;
 let nativeQueueTracks = [];
 
@@ -17,10 +20,6 @@ let sourceNode = null;
 
 const DB_NAME = "aira-mp3-db";
 const STORE = "tracks";
-
-/* =================================
-   ANDROID BRIDGE
-================================= */
 
 function androidBridge() {
     return window.AndroidAudio || window.AndroidAudioBridge || null;
@@ -33,7 +32,8 @@ function isAndroidTrack(track) {
 function stopNativePlayer() {
     const bridge = androidBridge();
 
-    if (nativePlaying && bridge && typeof bridge.stopAudio === "function") {
+    if (nativePlaying && bridge &&
+        typeof bridge.stopAudio === "function") {
         bridge.stopAudio();
     }
 
@@ -41,9 +41,28 @@ function stopNativePlayer() {
     nativeQueueTracks = [];
 }
 
-/* =================================
-   DATABASE
-================================= */
+function setRepeatMode(mode) {
+    repeatMode = ((mode % 3) + 3) % 3;
+
+    const button = $("repeat");
+
+    const labels = [
+        "Repeat Off",
+        "Repeat One",
+        "Repeat All"
+    ];
+
+    button.classList.toggle("active", repeatMode !== 0);
+    button.dataset.mode = String(repeatMode);
+    button.title = labels[repeatMode];
+    button.setAttribute("aria-label", labels[repeatMode]);
+
+    const bridge = androidBridge();
+
+    if (bridge && typeof bridge.setRepeatMode === "function") {
+        bridge.setRepeatMode(repeatMode);
+    }
+}
 
 function openDB() {
     return new Promise((resolve, reject) => {
@@ -115,23 +134,15 @@ async function dbClear() {
     });
 }
 
-/* =================================
-   FORMAT WAKTU
-================================= */
-
 function fmt(sec) {
     if (!Number.isFinite(sec)) return "00:00";
 
     return `${Math.floor(sec / 60)
-        .toString()
-        .padStart(2, "0")}:${Math.floor(sec % 60)
-        .toString()
-        .padStart(2, "0")}`;
+        .toString().padStart(2, "0")}:${Math.floor(sec % 60)
+        .toString().padStart(2, "0")}`;
 }
 
-/* =================================
-   DRAWER
-================================= */
+/* DRAWER */
 
 function showDrawer(which) {
     closeDrawers();
@@ -167,9 +178,7 @@ $("closeEq").onclick =
 $("closePlaylist").onclick =
 $("scrim").onclick = closeDrawers;
 
-/* =================================
-   PLAYLIST
-================================= */
+/* PLAYLIST */
 
 function renderPlaylist() {
     const host = $("playlist");
@@ -229,15 +238,11 @@ function renderPlaylist() {
                 await dbDelete(t.id);
             }
 
-            if (t.url) {
-                URL.revokeObjectURL(t.url);
-            }
+            if (t.url) URL.revokeObjectURL(t.url);
 
             tracks.splice(i, 1);
 
-            if (currentIndex > i) {
-                currentIndex--;
-            }
+            if (currentIndex > i) currentIndex--;
 
             renderPlaylist();
         };
@@ -247,9 +252,7 @@ function renderPlaylist() {
     });
 }
 
-/* =================================
-   INFORMASI LAGU
-================================= */
+/* INFORMASI LAGU */
 
 function updateNowPlaying() {
     const t = tracks[currentIndex];
@@ -265,9 +268,7 @@ function updateNowPlaying() {
     renderPlaylist();
 }
 
-/* =================================
-   ANTREAN ANDROID
-================================= */
+/* ANTREAN ANDROID */
 
 function buildNativeQueue(selectedTrack) {
     let queue = tracks.filter(isAndroidTrack);
@@ -288,9 +289,7 @@ function buildNativeQueue(selectedTrack) {
     return queue;
 }
 
-/* =================================
-   PUTAR LAGU
-================================= */
+/* PUTAR LAGU */
 
 async function playTrack(i) {
     if (i < 0 || i >= tracks.length) return;
@@ -318,6 +317,10 @@ async function playTrack(i) {
                 }));
 
                 bridge.playQueue(JSON.stringify(data), 0);
+
+                if (typeof bridge.setRepeatMode === "function") {
+                    bridge.setRepeatMode(repeatMode);
+                }
 
                 nativePlaying = true;
                 $("playPause").textContent = "Ⅱ";
@@ -355,9 +358,7 @@ async function playTrack(i) {
     }
 }
 
-/* =================================
-   PLAY / PAUSE
-================================= */
+/* PLAY / PAUSE */
 
 function playPause() {
     const t = tracks[currentIndex];
@@ -385,9 +386,7 @@ function playPause() {
     }
 
     if (!audio.src) {
-        if (tracks.length) {
-            playTrack(0);
-        }
+        if (tracks.length) playTrack(0);
         return;
     }
 
@@ -398,9 +397,7 @@ function playPause() {
     }
 }
 
-/* =================================
-   STOP
-================================= */
+/* STOP */
 
 function stopAudio() {
     const t = tracks[currentIndex];
@@ -420,9 +417,7 @@ function stopAudio() {
     audio.currentTime = 0;
 }
 
-/* =================================
-   NEXT / PREVIOUS
-================================= */
+/* NEXT / PREVIOUS */
 
 function nextTrack() {
     if (!tracks.length) return;
@@ -432,10 +427,12 @@ function nextTrack() {
 
     if (isAndroidTrack(t) && bridge && nativeQueueTracks.length) {
         const position = nativeQueueTracks.indexOf(t);
-        const nextPosition = position + 1;
 
-        if (nextPosition < nativeQueueTracks.length) {
-            const next = nativeQueueTracks[nextPosition];
+        if (position >= 0 &&
+            position + 1 < nativeQueueTracks.length) {
+
+            const next = nativeQueueTracks[position + 1];
+
             currentIndex = tracks.indexOf(next);
             updateNowPlaying();
 
@@ -445,6 +442,15 @@ function nextTrack() {
 
             nativePlaying = true;
             $("playPause").textContent = "Ⅱ";
+
+        } else if (repeatMode === 2) {
+            currentIndex = tracks.indexOf(nativeQueueTracks[0]);
+            updateNowPlaying();
+
+            if (typeof bridge.nextAudio === "function") {
+                bridge.nextAudio();
+            }
+
         }
 
         return;
@@ -456,8 +462,17 @@ function nextTrack() {
         do {
             n = Math.floor(Math.random() * tracks.length);
         } while (n === currentIndex);
+
     } else {
-        n = (currentIndex + 1) % tracks.length;
+        n = currentIndex + 1;
+
+        if (n >= tracks.length) {
+            if (repeatMode === 2) {
+                n = 0;
+            } else {
+                return;
+            }
+        }
     }
 
     playTrack(n);
@@ -476,10 +491,14 @@ function prevTrack() {
             const previous = nativeQueueTracks[position - 1];
             currentIndex = tracks.indexOf(previous);
 
-            if (typeof bridge.previousAudio === "function") {
-                bridge.previousAudio();
-            }
-        } else if (typeof bridge.previousAudio === "function") {
+        } else if (repeatMode === 2) {
+            const previous =
+                nativeQueueTracks[nativeQueueTracks.length - 1];
+
+            currentIndex = tracks.indexOf(previous);
+        }
+
+        if (typeof bridge.previousAudio === "function") {
             bridge.previousAudio();
         }
 
@@ -494,12 +513,20 @@ function prevTrack() {
         return;
     }
 
-    playTrack((currentIndex - 1 + tracks.length) % tracks.length);
+    let n = currentIndex - 1;
+
+    if (n < 0) {
+        if (repeatMode === 2) {
+            n = tracks.length - 1;
+        } else {
+            n = 0;
+        }
+    }
+
+    playTrack(n);
 }
 
-/* =================================
-   TOMBOL PEMUTAR
-================================= */
+/* TOMBOL PEMUTAR */
 
 $("playPause").onclick = playPause;
 $("stop").onclick = stopAudio;
@@ -512,13 +539,10 @@ $("shuffle").onclick = () => {
 };
 
 $("repeat").onclick = () => {
-    repeatOn = !repeatOn;
-    $("repeat").classList.toggle("active", repeatOn);
+    setRepeatMode(repeatMode + 1);
 };
 
-/* =================================
-   AUDIO EVENTS
-================================= */
+/* AUDIO EVENTS */
 
 audio.onplay = () => {
     $("playPause").textContent = "Ⅱ";
@@ -543,9 +567,9 @@ audio.onloadedmetadata = () => {
 };
 
 audio.onended = () => {
-    if (repeatOn) {
+    if (repeatMode === 1) {
         audio.currentTime = 0;
-        audio.play();
+        audio.play().catch(console.warn);
     } else {
         nextTrack();
     }
@@ -560,15 +584,14 @@ $("seek").oninput = () => {
 
 $("volume").oninput = () => {
     audio.volume = Number($("volume").value);
+
     $("volumeValue").textContent =
         Math.round(audio.volume * 100) + "%";
 };
 
 audio.volume = 1;
 
-/* =================================
-   TAMBAH FILE AUDIO
-================================= */
+/* TAMBAH FILE AUDIO */
 
 async function addFile(file) {
     if (!file || !file.type.startsWith("audio/")) return;
@@ -613,9 +636,7 @@ $("folderInput").onchange = async e => {
     renderPlaylist();
 };
 
-/* =================================
-   HAPUS SEMUA LAGU
-================================= */
+/* HAPUS SEMUA LAGU */
 
 $("clearPlaylist").onclick = async () => {
     if (!confirm("Hapus semua lagu dari playlist?")) return;
@@ -637,9 +658,7 @@ $("clearPlaylist").onclick = async () => {
     updateNowPlaying();
 };
 
-/* =================================
-   SCAN AUDIO ANDROID
-================================= */
+/* SCAN AUDIO ANDROID */
 
 $("scanAudio").onclick = () => {
     const bridge = androidBridge();
@@ -695,9 +714,7 @@ window.onAndroidAudioPermissionDenied = () => {
     alert("Izin membaca audio belum diberikan.");
 };
 
-/* =================================
-   EQUALIZER
-================================= */
+/* EQUALIZER */
 
 function setupEQ() {
     const bands = [60, 230, 910, 3600, 14000];
@@ -838,9 +855,7 @@ function setupEQ() {
 
 setupEQ();
 
-/* =================================
-   LOAD DATABASE DAN SERVICE WORKER
-================================= */
+/* LOAD DATABASE DAN SERVICE WORKER */
 
 (async () => {
     try {
@@ -858,6 +873,7 @@ setupEQ();
         );
     }
 
+    setRepeatMode(0);
     renderPlaylist();
     updateNowPlaying();
 
