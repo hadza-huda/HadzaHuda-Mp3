@@ -1,9 +1,8 @@
-
 {
   "id": "./",
-  "name": "Darussalam Music",
-  "short_name": "Darussalam",
-  "description": "Pemutar musik MP3 Darussalam",
+  "name": "AIRA MP3 ;)",
+  "short_name": "AIRA MP3",
+  "description": "Pemutar musik MP3 AIRA",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
