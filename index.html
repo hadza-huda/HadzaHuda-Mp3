@@ -1,0 +1,558 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#07111f">
+<title>Darussalam Music</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #07111f;
+  color: #f1f5f9;
+  font-family: Arial, sans-serif;
+}
+
+button, input {
+  font: inherit;
+}
+
+.app {
+  width: 100%;
+  max-width: 1000px;
+  margin: auto;
+  padding: 14px;
+}
+
+.top {
+  text-align: center;
+  padding: 10px 0 18px;
+}
+
+.top h1 {
+  margin: 0;
+  font-size: 24px;
+  color: #38bdf8;
+}
+
+.top p {
+  margin: 6px 0 0;
+  color: #94a3b8;
+  font-size: 12px;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  align-items: start;
+}
+
+.panel, .player {
+  background: #111e30;
+  border: 1px solid #26374d;
+  border-radius: 18px;
+  padding: 16px;
+  min-width: 0;
+}
+
+.player {
+  text-align: center;
+}
+
+.art {
+  width: 180px;
+  height: 180px;
+  max-width: 65%;
+  object-fit: cover;
+  border-radius: 18px;
+  background: #1e293b;
+  margin: 0 auto 14px;
+  display: block;
+}
+
+#title {
+  font-size: 19px;
+  font-weight: bold;
+  margin: 8px 0 4px;
+  overflow-wrap: anywhere;
+}
+
+#artist {
+  color: #94a3b8;
+  font-size: 13px;
+  margin-bottom: 16px;
+}
+
+.seek-area {
+  margin-top: 16px;
+}
+
+input[type="range"] {
+  width: 100%;
+  accent-color: #38bdf8;
+}
+
+.time {
+  display: flex;
+  justify-content: space-between;
+  color: #94a3b8;
+  font-size: 11px;
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 16px 0;
+  flex-wrap: wrap;
+}
+
+.btn {
+  border: 0;
+  border-radius: 12px;
+  padding: 11px 14px;
+  background: #24364c;
+  color: white;
+  cursor: pointer;
+}
+
+.btn:active {
+  transform: scale(.96);
+}
+
+.btn-main {
+  background: #0284c7;
+  font-weight: bold;
+}
+
+.btn-stop {
+  background: #b91c1c;
+}
+
+.btn-small {
+  padding: 9px 12px;
+  font-size: 12px;
+}
+
+.secondary {
+  display: flex;
+  justify-content: center;
+  gap: 9px;
+  flex-wrap: wrap;
+  margin: 12px 0;
+}
+
+.volume-area {
+  margin-top: 12px;
+  text-align: left;
+  color: #cbd5e1;
+  font-size: 12px;
+}
+
+.eq-panel {
+  margin-top: 14px;
+  text-align: left;
+}
+
+.eq-panel h3 {
+  font-size: 14px;
+  margin: 0;
+}
+
+.eq-controls {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.eq-controls label {
+  font-size: 12px;
+}
+
+.eq {
+  display: block;
+  padding-top: 12px;
+}
+
+.eq.hidden {
+  display: none;
+}
+
+.eq label {
+  display: block;
+  color: #cbd5e1;
+  font-size: 12px;
+  margin-bottom: 8px;
+}
+
+.eq input {
+  display: block;
+  margin: 5px 0 12px;
+}
+
+.primary-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.primary-actions button {
+  width: 100%;
+  padding: 13px 8px;
+  font-weight: bold;
+  background: #075985;
+  border: 1px solid #0ea5e9;
+}
+
+.section-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.section-title h2 {
+  font-size: 17px;
+  margin: 0;
+}
+
+#count {
+  color: #38bdf8;
+  font-size: 12px;
+}
+
+.actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.actions label {
+  display: inline-block;
+  background: #24364c;
+  padding: 10px 12px;
+  border-radius: 10px;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.actions input {
+  display: none;
+}
+
+#list {
+  max-height: 420px;
+  overflow-y: auto;
+}
+
+.track {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px;
+  border-bottom: 1px solid #26374d;
+  cursor: pointer;
+}
+
+.track.selected {
+  background: #18334b;
+}
+
+.thumb {
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 8px;
+  background: #24364c;
+  color: #38bdf8;
+}
+
+.thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.track-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.track-info strong {
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.track-info small {
+  color: #94a3b8;
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
+
+.track button {
+  border: 0;
+  border-radius: 8px;
+  padding: 8px;
+  background: #24364c;
+  color: white;
+  cursor: pointer;
+}
+
+.track button:last-child {
+  color: #f87171;
+}
+
+.empty {
+  padding: 20px 8px;
+  color: #94a3b8;
+  text-align: center;
+  font-size: 13px;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.toast {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #1e293b;
+  color: white;
+  padding: 10px 16px;
+  border-radius: 12px;
+  display: none;
+  z-index: 100;
+  max-width: 90%;
+  text-align: center;
+}
+
+@media (max-width: 700px) {
+  .app {
+    padding: 8px;
+  }
+
+  .top {
+    padding: 6px 0 10px;
+  }
+
+  .top h1 {
+    font-size: 21px;
+  }
+
+  .layout {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .player {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    width: 100%;
+    padding: 10px;
+    border-radius: 0 0 16px 16px;
+    box-shadow: 0 5px 18px #0008;
+  }
+
+  .art {
+    width: 68px;
+    height: 68px;
+    max-width: none;
+    margin: 0 auto 6px;
+    border-radius: 12px;
+  }
+
+  #title {
+    font-size: 15px;
+    margin: 4px 0;
+  }
+
+  #artist {
+    font-size: 11px;
+    margin-bottom: 6px;
+  }
+
+  .seek-area {
+    margin-top: 5px;
+  }
+
+  .controls {
+    gap: 6px;
+    margin: 8px 0;
+  }
+
+  .controls .btn {
+    padding: 9px 10px;
+  }
+
+  .secondary {
+    margin: 6px 0;
+  }
+
+  .secondary .btn {
+    padding: 7px 10px;
+  }
+
+  .volume-area {
+    margin-top: 5px;
+  }
+
+  .panel {
+    width: 100%;
+  }
+
+  #list {
+    max-height: 55vh;
+  }
+}
+</style>
+</head>
+
+<body>
+<main class="app">
+
+<header class="top">
+  <h1>🎵 DARUSSALAM MUSIC</h1>
+  <p>Teman Murottal, Nasyid dan Musik Islami</p>
+</header>
+
+<div class="layout">
+
+<section class="player">
+
+  <img id="art" class="art" src="" alt="Cover Musik">
+
+  <div id="title">Belum ada lagu diputar</div>
+  <div id="artist">Darussalam Music Player</div>
+
+  <div class="seek-area">
+    <input id="seek" type="range" min="0" max="1000" value="0">
+    <div class="time">
+      <span id="elapsed">00:00</span>
+      <span id="total">00:00</span>
+    </div>
+  </div>
+
+  <div class="controls">
+    <button id="shuffle" class="btn" title="Acak">🔀</button>
+    <button id="prev" class="btn" title="Sebelumnya">⏮</button>
+    <button id="play" class="btn btn-main" title="Play/Pause">▶</button>
+    <button id="stop" class="btn btn-stop" title="Stop">⏹</button>
+    <button id="next" class="btn" title="Berikutnya">⏭</button>
+    <button id="repeat" class="btn" title="Ulangi">🔁</button>
+  </div>
+
+  <div class="secondary">
+    <button id="speed" class="btn btn-small">1x</button>
+    <button id="volumeBtn" class="btn btn-small">🔊 Volume</button>
+    <button id="editCover" class="btn btn-small">🖼 Cover</button>
+  </div>
+
+  <div class="volume-area">
+    <label for="volume">Volume</label>
+    <input id="volume" type="range" min="0" max="1" step="0.01" value="1">
+  </div>
+
+  <section class="panel eq-panel">
+    <div class="eq-controls">
+      <h3>🎚 Equalizer</h3>
+
+      <label>
+        <input type="checkbox" id="eqToggle" checked>
+        Aktifkan
+      </label>
+
+      <button id="eqReset" class="btn btn-small">Reset</button>
+    </div>
+
+    <div id="eq" class="eq">
+      <label>Bass
+        <input type="range" data-band="0" min="-12" max="12" value="0">
+      </label>
+
+      <label>Low Mid
+        <input type="range" data-band="1" min="-12" max="12" value="0">
+      </label>
+
+      <label>Mid
+        <input type="range" data-band="2" min="-12" max="12" value="0">
+      </label>
+
+      <label>High Mid
+        <input type="range" data-band="3" min="-12" max="12" value="0">
+      </label>
+
+      <label>Treble
+        <input type="range" data-band="4" min="-12" max="12" value="0">
+      </label>
+    </div>
+  </section>
+
+</section>
+
+<section>
+
+  <div class="primary-actions">
+    <button id="scanAudio" class="btn">📂 Scan Audio</button>
+    <button id="playlistToggle" class="btn">🎶 Playlist</button>
+  </div>
+
+  <section id="playlistPanel" class="panel section">
+    <div class="section-title">
+      <h2>Daftar Lagu</h2>
+      <span id="count">0 lagu</span>
+    </div>
+
+    <div class="actions">
+      <label for="files">➕ Tambah Lagu
+        <input id="files" type="file" accept="audio/*" multiple>
+      </label>
+
+      <label for="folder">📁 Tambah Folder
+        <input id="folder" type="file" accept="audio/*" webkitdirectory multiple>
+      </label>
+    </div>
+
+    <div id="list"></div>
+
+    <button id="clear" class="btn btn-small" style="margin-top:12px">
+      🗑 Bersihkan Playlist
+    </button>
+  </section>
+
+</section>
+
+</div>
+</main>
+
+<audio id="audio" preload="metadata"></audio>
+
+<div class="toast" id="toast"></div>
+
+<input id="coverFile" type="file" accept="image/*" hidden>
+
+<script src="./app.js"></script>
+</body>
+</html>
