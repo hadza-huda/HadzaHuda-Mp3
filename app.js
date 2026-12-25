@@ -1,5 +1,10 @@
+
 (() => {
 "use strict";
+
+/* =================================
+   AIRA MP3 - APLIKASI PEMUTAR MUSIK
+================================= */
 
 const $ = id => document.getElementById(id);
 const audio = $("audio");
@@ -23,9 +28,9 @@ const DB_VERSION = 2;
 const TRACK_STORE = "tracks";
 const PLAYLIST_STORE = "playlists";
 
-/* =========================
+/* =================================
    ANDROID BRIDGE
-========================= */
+================================= */
 
 function androidBridge() {
     return window.AndroidAudio ||
@@ -55,9 +60,9 @@ function stopNativePlayer() {
     nativeQueueTracks = [];
 }
 
-/* =========================
-   REPEAT MODE
-========================= */
+/* =================================
+   MODE REPEAT
+================================= */
 
 function setRepeatMode(mode) {
     repeatMode = ((mode % 3) + 3) % 3;
@@ -82,16 +87,16 @@ function setRepeatMode(mode) {
     }
 }
 
-/* =========================
-   INDEXED DATABASE
-========================= */
+/* =================================
+   DATABASE
+================================= */
 
 function openDB() {
     return new Promise((resolve, reject) => {
-        const req = indexedDB.open(DB_NAME, DB_VERSION);
+        const request = indexedDB.open(DB_NAME, DB_VERSION);
 
-        req.onupgradeneeded = event => {
-            const db = req.result;
+        request.onupgradeneeded = () => {
+            const db = request.result;
 
             if (!db.objectStoreNames.contains(TRACK_STORE)) {
                 db.createObjectStore(TRACK_STORE, {
@@ -107,8 +112,8 @@ function openDB() {
             }
         };
 
-        req.onsuccess = () => resolve(req.result);
-        req.onerror = () => reject(req.error);
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
     });
 }
 
@@ -116,12 +121,12 @@ async function dbAll() {
     const db = await openDB();
 
     return new Promise((resolve, reject) => {
-        const req = db.transaction(TRACK_STORE)
+        const request = db.transaction(TRACK_STORE)
             .objectStore(TRACK_STORE)
             .getAll();
 
-        req.onsuccess = () => resolve(req.result || []);
-        req.onerror = () => reject(req.error);
+        request.onsuccess = () => resolve(request.result || []);
+        request.onerror = () => reject(request.error);
     });
 }
 
@@ -129,12 +134,12 @@ async function dbAdd(record) {
     const db = await openDB();
 
     return new Promise((resolve, reject) => {
-        const req = db.transaction(TRACK_STORE, "readwrite")
+        const request = db.transaction(TRACK_STORE, "readwrite")
             .objectStore(TRACK_STORE)
             .add(record);
 
-        req.onsuccess = () => resolve(req.result);
-        req.onerror = () => reject(req.error);
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
     });
 }
 
@@ -142,12 +147,12 @@ async function dbDelete(id) {
     const db = await openDB();
 
     return new Promise((resolve, reject) => {
-        const req = db.transaction(TRACK_STORE, "readwrite")
+        const request = db.transaction(TRACK_STORE, "readwrite")
             .objectStore(TRACK_STORE)
             .delete(id);
 
-        req.onsuccess = resolve;
-        req.onerror = () => reject(req.error);
+        request.onsuccess = () => resolve();
+        request.onerror = () => reject(request.error);
     });
 }
 
@@ -155,12 +160,12 @@ async function dbClear() {
     const db = await openDB();
 
     return new Promise((resolve, reject) => {
-        const req = db.transaction(TRACK_STORE, "readwrite")
+        const request = db.transaction(TRACK_STORE, "readwrite")
             .objectStore(TRACK_STORE)
             .clear();
 
-        req.onsuccess = resolve;
-        req.onerror = () => reject(req.error);
+        request.onsuccess = () => resolve();
+        request.onerror = () => reject(request.error);
     });
 }
 
@@ -168,12 +173,12 @@ async function dbPlaylistAll() {
     const db = await openDB();
 
     return new Promise((resolve, reject) => {
-        const req = db.transaction(PLAYLIST_STORE)
+        const request = db.transaction(PLAYLIST_STORE)
             .objectStore(PLAYLIST_STORE)
             .getAll();
 
-        req.onsuccess = () => resolve(req.result || []);
-        req.onerror = () => reject(req.error);
+        request.onsuccess = () => resolve(request.result || []);
+        request.onerror = () => reject(request.error);
     });
 }
 
@@ -181,47 +186,32 @@ async function dbPlaylistSave(playlist) {
     const db = await openDB();
 
     return new Promise((resolve, reject) => {
-        const req = db.transaction(PLAYLIST_STORE, "readwrite")
+        const request = db.transaction(PLAYLIST_STORE, "readwrite")
             .objectStore(PLAYLIST_STORE)
             .put(playlist);
 
-        req.onsuccess = resolve;
-        req.onerror = () => reject(req.error);
+        request.onsuccess = () => resolve();
+        request.onerror = () => reject(request.error);
     });
 }
 
-async function dbPlaylistDelete(id) {
-    const db = await openDB();
-
-    return new Promise((resolve, reject) => {
-        const req = db.transaction(PLAYLIST_STORE, "readwrite")
-            .objectStore(PLAYLIST_STORE)
-            .delete(id);
-
-        req.onsuccess = resolve;
-        req.onerror = () => reject(req.error);
-    });
-}
-
-/* =========================
+/* =================================
    UTILITAS
-========================= */
+================================= */
 
-function fmt(sec) {
-    if (!Number.isFinite(sec)) return "00:00";
+function fmt(seconds) {
+    if (!Number.isFinite(seconds)) return "00:00";
 
-    return `${Math.floor(sec / 60)
-        .toString().padStart(2, "0")}:${Math.floor(sec % 60)
+    return `${Math.floor(seconds / 60)
+        .toString().padStart(2, "0")}:${Math.floor(seconds % 60)
         .toString().padStart(2, "0")}`;
 }
 
 function visibleTracks() {
-    if (selectedPlaylistId === "all") {
-        return tracks;
-    }
+    if (selectedPlaylistId === "all") return tracks;
 
     const playlist = playlists.find(
-        p => p.id === selectedPlaylistId
+        item => item.id === selectedPlaylistId
     );
 
     if (!playlist) return [];
@@ -231,9 +221,9 @@ function visibleTracks() {
     );
 }
 
-/* =========================
+/* =================================
    DRAWER
-========================= */
+================================= */
 
 function showDrawer(which) {
     closeDrawers();
@@ -244,7 +234,6 @@ function showDrawer(which) {
 
     drawer.classList.add("open");
     drawer.setAttribute("aria-hidden", "false");
-
     $("scrim").classList.add("show");
 }
 
@@ -269,9 +258,9 @@ $("closeEq").onclick =
 $("closePlaylist").onclick =
 $("scrim").onclick = closeDrawers;
 
-/* =========================
+/* =================================
    MANAJEMEN PLAYLIST
-========================= */
+================================= */
 
 function renderPlaylistOptions() {
     const select = $("playlistSelect");
@@ -291,10 +280,10 @@ function renderPlaylistOptions() {
         select.appendChild(option);
     });
 
-    const stillExists = previous === "all" ||
+    const exists = previous === "all" ||
         playlists.some(p => p.id === previous);
 
-    selectedPlaylistId = stillExists ? previous : "all";
+    selectedPlaylistId = exists ? previous : "all";
     select.value = selectedPlaylistId;
 }
 
@@ -308,12 +297,10 @@ async function createPlaylist() {
         return;
     }
 
-    const duplicate = playlists.some(
-        p => p.name.toLowerCase() === name.toLowerCase()
-    );
-
-    if (duplicate) {
-        alert("Nama playlist tersebut sudah digunakan.");
+    if (playlists.some(p =>
+        p.name.toLowerCase() === name.toLowerCase()
+    )) {
+        alert("Nama playlist sudah digunakan.");
         return;
     }
 
@@ -326,17 +313,14 @@ async function createPlaylist() {
 
     try {
         await dbPlaylistSave(playlist);
-
         playlists.push(playlist);
         selectedPlaylistId = playlist.id;
-
         input.value = "";
 
         renderPlaylistOptions();
         renderPlaylist();
-
-    } catch (e) {
-        console.error(e);
+    } catch (error) {
+        console.error(error);
         alert("Playlist gagal disimpan.");
     }
 }
@@ -354,19 +338,19 @@ async function addTrackToPlaylist(track) {
     );
 
     if (!playlist) {
-        alert("Pilih atau buat playlist terlebih dahulu.");
+        alert("Pilih playlist terlebih dahulu.");
         return;
     }
 
     const key = trackKey(track);
 
     if (!key) {
-        alert("Lagu ini tidak memiliki identitas yang valid.");
+        alert("Identitas lagu tidak valid.");
         return;
     }
 
     if (playlist.trackIds.includes(key)) {
-        alert("Lagu sudah ada di playlist " + playlist.name);
+        alert("Lagu sudah ada di playlist ini.");
         return;
     }
 
@@ -375,11 +359,10 @@ async function addTrackToPlaylist(track) {
     try {
         await dbPlaylistSave(playlist);
         renderPlaylist();
-
-    } catch (e) {
+    } catch (error) {
         playlist.trackIds.pop();
-        console.error(e);
-        alert("Gagal menyimpan lagu ke playlist.");
+        console.error(error);
+        alert("Gagal menambahkan lagu.");
     }
 }
 
@@ -387,16 +370,16 @@ $("addCurrentToPlaylist").onclick = () => {
     const track = tracks[currentIndex];
 
     if (!track) {
-        alert("Belum ada lagu yang sedang dipilih.");
+        alert("Belum ada lagu yang dipilih.");
         return;
     }
 
     addTrackToPlaylist(track);
 };
 
-/* =========================
-   RENDER DAFTAR LAGU
-========================= */
+/* =================================
+   TAMPILKAN DAFTAR LAGU
+================================= */
 
 function renderPlaylist() {
     renderPlaylistOptions();
@@ -406,10 +389,14 @@ function renderPlaylist() {
 
     host.innerHTML = "";
 
+    const playlist = playlists.find(
+        p => p.id === selectedPlaylistId
+    );
+
     $("playlistCount").textContent =
         selectedPlaylistId === "all"
             ? `Semua Lagu (${tracks.length})`
-            : `${playlists.find(p => p.id === selectedPlaylistId)?.name || "Playlist"} (${list.length})`;
+            : `${playlist?.name || "Playlist"} (${list.length})`;
 
     if (!list.length) {
         host.innerHTML =
@@ -418,12 +405,11 @@ function renderPlaylist() {
     }
 
     list.forEach(track => {
-        const i = tracks.indexOf(track);
-
+        const index = tracks.indexOf(track);
         const row = document.createElement("div");
 
         row.className = "track" +
-            (i === currentIndex ? " current" : "");
+            (index === currentIndex ? " current" : "");
 
         const img = document.createElement("img");
         img.src = track.coverUrl || "cover.jpg";
@@ -444,12 +430,12 @@ function renderPlaylist() {
         play.className = "track-play";
         play.textContent = "▶";
         play.title = "Putar";
-        play.onclick = () => playTrack(i);
+        play.onclick = () => playTrack(index);
 
         const add = document.createElement("button");
         add.className = "track-add";
         add.textContent = "+";
-        add.title = "Tambahkan ke playlist yang dipilih";
+        add.title = "Tambahkan ke playlist";
         add.onclick = () => addTrackToPlaylist(track);
 
         const del = document.createElement("button");
@@ -459,17 +445,17 @@ function renderPlaylist() {
 
         del.onclick = async () => {
             if (selectedPlaylistId !== "all") {
-                const playlist = playlists.find(
+                const selected = playlists.find(
                     p => p.id === selectedPlaylistId
                 );
 
-                if (playlist) {
-                    playlist.trackIds =
-                        playlist.trackIds.filter(
+                if (selected) {
+                    selected.trackIds =
+                        selected.trackIds.filter(
                             key => key !== trackKey(track)
                         );
 
-                    await dbPlaylistSave(playlist);
+                    await dbPlaylistSave(selected);
                 }
 
                 renderPlaylist();
@@ -480,7 +466,7 @@ function renderPlaylist() {
                 return;
             }
 
-            if (i === currentIndex) {
+            if (index === currentIndex) {
                 stopNativePlayer();
                 audio.pause();
                 audio.removeAttribute("src");
@@ -496,28 +482,28 @@ function renderPlaylist() {
 
             const key = trackKey(track);
 
-            playlists.forEach(async playlist => {
-                playlist.trackIds =
-                    playlist.trackIds.filter(k => k !== key);
+            for (const item of playlists) {
+                item.trackIds = item.trackIds.filter(
+                    value => value !== key
+                );
+                await dbPlaylistSave(item);
+            }
 
-                await dbPlaylistSave(playlist);
-            });
+            tracks.splice(index, 1);
 
-            tracks.splice(i, 1);
-
-            if (currentIndex > i) currentIndex--;
+            if (currentIndex > index) currentIndex--;
 
             renderPlaylist();
         };
 
         row.append(img, info, play, add, del);
-        host.append(row);
+        host.appendChild(row);
     });
 }
 
-/* =========================
+/* =================================
    INFORMASI LAGU
-========================= */
+================================= */
 
 function updateNowPlaying() {
     const track = tracks[currentIndex];
@@ -533,9 +519,9 @@ function updateNowPlaying() {
     renderPlaylist();
 }
 
-/* =========================
+/* =================================
    ANTREAN ANDROID
-========================= */
+================================= */
 
 function buildNativeQueue(selectedTrack) {
     let queue = visibleTracks().filter(isAndroidTrack);
@@ -549,24 +535,22 @@ function buildNativeQueue(selectedTrack) {
         }
     }
 
-    // Lagu yang dipilih selalu berada di urutan pertama.
     queue.unshift(selectedTrack);
-
     nativeQueueTracks = queue;
 
     return queue;
 }
 
-/* =========================
+/* =================================
    PUTAR LAGU
-========================= */
+================================= */
 
-async function playTrack(i) {
-    if (i < 0 || i >= tracks.length) return;
+async function playTrack(index) {
+    if (index < 0 || index >= tracks.length) return;
 
-    currentIndex = i;
+    currentIndex = index;
 
-    const track = tracks[i];
+    const track = tracks[index];
 
     updateNowPlaying();
     closeDrawers();
@@ -587,16 +571,12 @@ async function playTrack(i) {
                 }));
 
                 bridge.playQueue(JSON.stringify(data), 0);
-
-                if (typeof bridge.setRepeatMode === "function") {
-                    bridge.setRepeatMode(repeatMode);
-                }
+                bridge.setRepeatMode?.(repeatMode);
 
                 nativePlaying = true;
                 $("playPause").textContent = "Ⅱ";
-
-            } catch (e) {
-                console.error("Pemutar Android gagal:", e);
+            } catch (error) {
+                console.error("Pemutar Android gagal:", error);
                 nativePlaying = false;
                 $("playPause").textContent = "▶";
             }
@@ -604,16 +584,14 @@ async function playTrack(i) {
             return;
         }
 
-        console.warn("AndroidAudio belum tersedia.");
-
         if (track.streamUrl) {
             stopNativePlayer();
             audio.src = track.streamUrl;
 
             try {
                 await audio.play();
-            } catch (e) {
-                console.warn("Pemutaran WebView gagal:", e);
+            } catch (error) {
+                console.warn(error);
             }
         }
 
@@ -626,14 +604,14 @@ async function playTrack(i) {
 
     try {
         await audio.play();
-    } catch (e) {
-        console.warn("Pemutaran gagal:", e);
+    } catch (error) {
+        console.warn("Pemutaran gagal:", error);
     }
 }
 
-/* =========================
+/* =================================
    PLAY / PAUSE
-========================= */
+================================= */
 
 function playPause() {
     const track = tracks[currentIndex];
@@ -641,22 +619,14 @@ function playPause() {
 
     if (isAndroidTrack(track) && bridge) {
         if (nativePlaying) {
-            if (typeof bridge.pauseAudio === "function") {
-                bridge.pauseAudio();
-            }
-
+            bridge.pauseAudio?.();
             nativePlaying = false;
             $("playPause").textContent = "▶";
-
         } else {
-            if (typeof bridge.resumeAudio === "function") {
-                bridge.resumeAudio();
-            }
-
+            bridge.resumeAudio?.();
             nativePlaying = true;
             $("playPause").textContent = "Ⅱ";
         }
-
         return;
     }
 
@@ -666,7 +636,6 @@ function playPause() {
         if (list.length) {
             playTrack(tracks.indexOf(list[0]));
         }
-
         return;
     }
 
@@ -677,19 +646,16 @@ function playPause() {
     }
 }
 
-/* =========================
+/* =================================
    STOP
-========================= */
+================================= */
 
 function stopAudio() {
     const track = tracks[currentIndex];
     const bridge = androidBridge();
 
     if (isAndroidTrack(track) && bridge) {
-        if (typeof bridge.stopAudio === "function") {
-            bridge.stopAudio();
-        }
-
+        bridge.stopAudio?.();
         nativePlaying = false;
         nativeQueueTracks = [];
         $("playPause").textContent = "▶";
@@ -700,9 +666,9 @@ function stopAudio() {
     audio.currentTime = 0;
 }
 
-/* =========================
+/* =================================
    NEXT / PREVIOUS
-========================= */
+================================= */
 
 function nextTrack() {
     const list = visibleTracks();
@@ -712,8 +678,7 @@ function nextTrack() {
     const track = tracks[currentIndex];
     const bridge = androidBridge();
 
-    if (isAndroidTrack(track) &&
-        bridge &&
+    if (isAndroidTrack(track) && bridge &&
         nativeQueueTracks.length) {
 
         const position = nativeQueueTracks.indexOf(track);
@@ -722,27 +687,17 @@ function nextTrack() {
             position + 1 < nativeQueueTracks.length) {
 
             const next = nativeQueueTracks[position + 1];
-
             currentIndex = tracks.indexOf(next);
             updateNowPlaying();
 
-            if (typeof bridge.nextAudio === "function") {
-                bridge.nextAudio();
-            }
-
+            bridge.nextAudio?.();
             nativePlaying = true;
             $("playPause").textContent = "Ⅱ";
 
         } else if (repeatMode === 2) {
-            const first = nativeQueueTracks[0];
-
-            currentIndex = tracks.indexOf(first);
+            currentIndex = tracks.indexOf(nativeQueueTracks[0]);
             updateNowPlaying();
-
-            if (typeof bridge.nextAudio === "function") {
-                bridge.nextAudio();
-            }
-
+            bridge.nextAudio?.();
         }
 
         return;
@@ -755,7 +710,6 @@ function nextTrack() {
         do {
             nextPosition = Math.floor(Math.random() * list.length);
         } while (nextPosition === position);
-
     } else {
         nextPosition = position + 1;
 
@@ -779,8 +733,7 @@ function prevTrack() {
     const track = tracks[currentIndex];
     const bridge = androidBridge();
 
-    if (isAndroidTrack(track) &&
-        bridge &&
+    if (isAndroidTrack(track) && bridge &&
         nativeQueueTracks.length) {
 
         const position = nativeQueueTracks.indexOf(track);
@@ -789,18 +742,15 @@ function prevTrack() {
             currentIndex = tracks.indexOf(
                 nativeQueueTracks[position - 1]
             );
-
         } else if (repeatMode === 2) {
             currentIndex = tracks.indexOf(
                 nativeQueueTracks[nativeQueueTracks.length - 1]
             );
         }
 
-        if (typeof bridge.previousAudio === "function") {
-            bridge.previousAudio();
-        }
-
+        bridge.previousAudio?.();
         updateNowPlaying();
+
         nativePlaying = true;
         $("playPause").textContent = "Ⅱ";
         return;
@@ -823,9 +773,9 @@ function prevTrack() {
     playTrack(tracks.indexOf(list[previousPosition]));
 }
 
-/* =========================
+/* =================================
    TOMBOL PEMUTAR
-========================= */
+================================= */
 
 $("playPause").onclick = playPause;
 $("stop").onclick = stopAudio;
@@ -841,9 +791,9 @@ $("repeat").onclick = () => {
     setRepeatMode(repeatMode + 1);
 };
 
-/* =========================
+/* =================================
    AUDIO EVENTS
-========================= */
+================================= */
 
 audio.onplay = () => {
     $("playPause").textContent = "Ⅱ";
@@ -887,68 +837,103 @@ $("seek").oninput = () => {
 
 $("volume").oninput = () => {
     audio.volume = Number($("volume").value);
-
     $("volumeValue").textContent =
         Math.round(audio.volume * 100) + "%";
 };
 
 audio.volume = 1;
 
-/* =========================
+/* =================================
    TAMBAH FILE AUDIO
-========================= */
+================================= */
 
 async function addFile(file) {
-    if (!file || !file.type.startsWith("audio/")) return;
+    if (!file) return;
 
-    const url = URL.createObjectURL(file);
+    const extensions = [
+        "mp3", "wav", "ogg", "m4a",
+        "aac", "flac", "opus", "wma"
+    ];
 
-    const record = {
-        title: file.name.replace(/\.[^.]+$/, ""),
-        artist: "Audio lokal",
-        blob: file
-    };
+    const extension = file.name.includes(".")
+        ? file.name.split(".").pop().toLowerCase()
+        : "";
+
+    const isAudio =
+        (file.type && file.type.startsWith("audio/")) ||
+        extensions.includes(extension);
+
+    if (!isAudio) {
+        alert("File bukan audio yang didukung: " + file.name);
+        return;
+    }
+
+    if (file.size === 0) {
+        alert("File audio kosong: " + file.name);
+        return;
+    }
+
+    let url = null;
 
     try {
+        url = URL.createObjectURL(file);
+
+        const record = {
+            title: file.name.replace(/\.[^.]+$/, ""),
+            artist: "Audio lokal",
+            blob: file
+        };
+
         record.id = await dbAdd(record);
         record.url = url;
+
         tracks.push(record);
 
-    } catch (e) {
-        console.error(e);
-        URL.revokeObjectURL(url);
-        alert("Gagal menyimpan file audio.");
+        console.log("Berhasil menambahkan:", record.title);
+
+    } catch (error) {
+        if (url) URL.revokeObjectURL(url);
+
+        console.error("Gagal menyimpan audio:", error);
+
+        alert(
+            "Gagal menyimpan audio. Periksa penyimpanan HP dan coba lagi."
+        );
     }
 }
 
 $("manualAdd").onclick = () => $("fileInput").click();
 $("folderAdd").onclick = () => $("folderInput").click();
 
-$("fileInput").onchange = async e => {
-    for (const file of e.target.files) {
+$("fileInput").onchange = async event => {
+    const files = Array.from(event.target.files || []);
+
+    for (const file of files) {
         await addFile(file);
     }
 
-    e.target.value = "";
+    event.target.value = "";
     renderPlaylist();
 };
 
-$("folderInput").onchange = async e => {
-    for (const file of e.target.files) {
+$("folderInput").onchange = async event => {
+    const files = Array.from(event.target.files || []);
+
+    for (const file of files) {
         await addFile(file);
     }
 
-    e.target.value = "";
+    event.target.value = "";
     renderPlaylist();
 };
 
-/* =========================
+/* =================================
    HAPUS SEMUA LAGU
-========================= */
+================================= */
 
 $("clearPlaylist").onclick = async () => {
     if (!confirm(
-        "Hapus semua lagu dari koleksi AIRA MP3? Nama playlist akan tetap disimpan."
+        "Hapus semua lagu? Nama playlist akan tetap disimpan."
     )) return;
 
     stopNativePlayer();
@@ -957,26 +942,30 @@ $("clearPlaylist").onclick = async () => {
         if (track.url) URL.revokeObjectURL(track.url);
     });
 
-    await dbClear();
+    try {
+        await dbClear();
 
-    tracks = [];
-    currentIndex = -1;
+        tracks = [];
+        currentIndex = -1;
 
-    // Nama playlist tetap ada, tetapi isi lagu dikosongkan.
-    for (const playlist of playlists) {
-        playlist.trackIds = [];
-        await dbPlaylistSave(playlist);
+        for (const playlist of playlists) {
+            playlist.trackIds = [];
+            await dbPlaylistSave(playlist);
+        }
+
+        audio.pause();
+        audio.removeAttribute("src");
+
+        updateNowPlaying();
+    } catch (error) {
+        console.error(error);
+        alert("Gagal menghapus koleksi lagu.");
     }
-
-    audio.pause();
-    audio.removeAttribute("src");
-
-    updateNowPlaying();
 };
 
-/* =========================
+/* =================================
    SCAN AUDIO ANDROID
-========================= */
+================================= */
 
 $("scanAudio").onclick = () => {
     const bridge = androidBridge();
@@ -985,20 +974,20 @@ $("scanAudio").onclick = () => {
         bridge.scanAudio();
     } else {
         alert(
-            "Scan Audio tersedia saat AIRA MP3 dijalankan melalui aplikasi Android."
+            "Scan Audio tersedia setelah AIRA MP3 dipasang sebagai aplikasi Android."
         );
     }
 };
 
 window.onAndroidAudioScan = async payload => {
     try {
-        const list = typeof payload === "string"
+        const result = typeof payload === "string"
             ? JSON.parse(payload)
             : payload;
 
-        const items = Array.isArray(list)
-            ? list
-            : (list?.tracks || []);
+        const items = Array.isArray(result)
+            ? result
+            : (result?.tracks || []);
 
         let added = 0;
 
@@ -1007,11 +996,9 @@ window.onAndroidAudioScan = async payload => {
 
             if (!uri) continue;
 
-            const exists = tracks.some(track =>
-                track.androidUri === uri
-            );
-
-            if (exists) continue;
+            if (tracks.some(track => track.androidUri === uri)) {
+                continue;
+            }
 
             tracks.push({
                 title: item.title || "Audio",
@@ -1027,12 +1014,14 @@ window.onAndroidAudioScan = async payload => {
 
         renderPlaylist();
 
-        if (added > 0) {
-            console.log(added + " lagu ditemukan.");
+        if (added) {
+            alert(added + " lagu ditemukan.");
+        } else {
+            alert("Tidak ada lagu baru ditemukan.");
         }
-
-    } catch (e) {
-        console.error("Hasil scan tidak dapat dibaca", e);
+    } catch (error) {
+        console.error("Hasil scan tidak dapat dibaca:", error);
+        alert("Gagal membaca hasil scan audio.");
     }
 };
 
@@ -1040,9 +1029,9 @@ window.onAndroidAudioPermissionDenied = () => {
     alert("Izin membaca audio belum diberikan.");
 };
 
-/* =========================
+/* =================================
    EQUALIZER
-========================= */
+================================= */
 
 function setupEQ() {
     const bands = [60, 230, 910, 3600, 14000];
@@ -1058,34 +1047,34 @@ function setupEQ() {
     const values = [0, 0, 0, 0, 0];
 
     function apply() {
-        if (filters.length) {
-            filters.forEach((filter, i) => {
-                filter.gain.value =
-                    $("eqToggle").checked ? values[i] : 0;
-            });
-        }
+        if (!filters.length) return;
+
+        filters.forEach((filter, index) => {
+            filter.gain.value =
+                $("eqToggle").checked ? values[index] : 0;
+        });
     }
 
     async function ensure() {
         if (audioContext) return;
 
-        const AC =
+        const AudioContextClass =
             window.AudioContext ||
             window.webkitAudioContext;
 
-        if (!AC) return;
+        if (!AudioContextClass) return;
 
-        audioContext = new AC();
+        audioContext = new AudioContextClass();
 
         sourceNode =
             audioContext.createMediaElementSource(audio);
 
         let previous = sourceNode;
 
-        filters = bands.map((frequency, i) => {
+        filters = bands.map((frequency, index) => {
             const filter = audioContext.createBiquadFilter();
 
-            filter.type = types[i];
+            filter.type = types[index];
             filter.frequency.value = frequency;
 
             previous.connect(filter);
@@ -1111,12 +1100,12 @@ function setupEQ() {
 
     document.querySelectorAll("[data-band]").forEach(slider => {
         slider.oninput = () => {
-            const i = Number(slider.dataset.band);
+            const index = Number(slider.dataset.band);
 
-            values[i] = Number(slider.value);
+            values[index] = Number(slider.value);
 
-            $("eqValue" + i).textContent =
-                values[i] + " dB";
+            $("eqValue" + index).textContent =
+                values[index] + " dB";
 
             apply();
         };
@@ -1125,10 +1114,12 @@ function setupEQ() {
     $("eqReset").onclick = () => {
         values.fill(0);
 
-        document.querySelectorAll("[data-band]").forEach((slider, i) => {
-            slider.value = 0;
-            $("eqValue" + i).textContent = "0 dB";
-        });
+        document.querySelectorAll("[data-band]").forEach(
+            (slider, index) => {
+                slider.value = 0;
+                $("eqValue" + index).textContent = "0 dB";
+            }
+        );
 
         $("eqToggle").checked = false;
         apply();
@@ -1138,7 +1129,7 @@ function setupEQ() {
         });
 
         document.querySelector('[data-preset="normal"]')
-            .classList.add("selected");
+            ?.classList.add("selected");
     };
 
     const presets = {
@@ -1152,23 +1143,28 @@ function setupEQ() {
 
     document.querySelectorAll("[data-preset]").forEach(button => {
         button.onclick = () => {
-            const valuesForPreset = presets[button.dataset.preset];
+            const preset = presets[button.dataset.preset];
 
-            valuesForPreset.forEach((value, i) => {
-                values[i] = value;
+            if (!preset) return;
 
-                const slider =
-                    document.querySelector(`[data-band="${i}"]`);
+            preset.forEach((value, index) => {
+                values[index] = value;
 
-                slider.value = value;
-                $("eqValue" + i).textContent = value + " dB";
+                const slider = document.querySelector(
+                    `[data-band="${index}"]`
+                );
+
+                if (slider) slider.value = value;
+
+                $("eqValue" + index).textContent =
+                    value + " dB";
             });
 
             $("eqToggle").checked = true;
 
-            ensure().then(() => {
+            ensure().then(async () => {
                 if (audioContext?.state === "suspended") {
-                    audioContext.resume();
+                    await audioContext.resume();
                 }
 
                 apply();
@@ -1181,13 +1177,11 @@ function setupEQ() {
     });
 }
 
-setupEQ();
+/* =================================
+   MULAI APLIKASI
+================================= */
 
-/* =========================
-   LOAD DATA DAN SERVICE WORKER
-========================= */
-
-(async () => {
+async function initializeApp() {
     try {
         const savedTracks = await dbAll();
 
@@ -1207,10 +1201,11 @@ setupEQ();
             }
         });
 
-    } catch (e) {
-        console.warn(
-            "Penyimpanan lokal tidak tersedia",
-            e
+    } catch (error) {
+        console.error("Database gagal dibuka:", error);
+
+        alert(
+            "Penyimpanan AIRA MP3 tidak dapat dibuka. Coba muat ulang halaman."
         );
     }
 
@@ -1220,12 +1215,14 @@ setupEQ();
     updateNowPlaying();
 
     if ("serviceWorker" in navigator) {
-        navigator.serviceWorker
-            .register("./sw.js")
+        navigator.serviceWorker.register("./sw.js")
             .catch(error => {
                 console.warn("Service Worker gagal:", error);
             });
     }
-})();
+}
+
+setupEQ();
+initializeApp();
 
 })();
