@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#003b2d">
+<title>AIRA MP3</title>
+<style>
+:root{--green:#003b2d;--deep:#001b15;--panel:#064532;--gold:#efc64e;--mint:#9bd5b5}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden}
+body{font-family:Arial,sans-serif;color:#fff;background:var(--deep)}
+button,input{font:inherit}
+button{cursor:pointer}
+.app{position:relative;width:100%;max-width:480px;height:100dvh;margin:auto;overflow:hidden;background:radial-gradient(ellipse at 50% 0,#126047 0,var(--green) 48%,var(--deep) 100%)}
+.main{height:100%;overflow-y:auto;padding:16px 17px 28px;scrollbar-width:thin}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:4px 0 18px}
+.brand{display:flex;align-items:center;gap:11px;min-width:0}
+.avatar{width:58px;height:58px;border:2px solid var(--gold);border-radius:50%;object-fit:cover;background:#315b49}
+.brand h1{font-size:25px;letter-spacing:1px;margin:0}
+.brand h1 span{color:var(--gold)}
+.brand p{margin:4px 0 0;color:#d5e4dc;font-size:12px}
+.icon-btn{width:43px;height:43px;border-radius:13px;border:1px solid var(--gold);background:#064532;color:#fff;font-size:20px}
+.top-actions{display:flex;gap:8px}
+.gold-line{height:2px;background:linear-gradient(90deg,transparent,var(--gold),transparent);margin-bottom:22px}
+.cover{display:block;width:min(62vw,230px);height:min(62vw,230px);margin:0 auto 16px;border:3px solid var(--gold);border-radius:23px;object-fit:cover;background:#164b39;box-shadow:0 10px 28px #0008}
+.song{text-align:center;margin:0 auto 17px}
+.song h2{font-size:20px;margin:7px 0}
+.song p{font-size:13px;color:#cbdcd2;margin:0}
+.seek{margin:0 5px}
+input[type=range]{accent-color:var(--gold);width:100%}
+.times{display:flex;justify-content:space-between;font-size:12px;color:#dce8e1}
+.controls{display:flex;align-items:center;justify-content:space-between;margin:17px 0 20px;gap:3px}
+.ctrl{border:0;background:transparent;color:#fff;font-size:23px;padding:7px;min-width:35px}
+.ctrl.primary{width:61px;height:61px;border-radius:50%;background:linear-gradient(145deg,#ffe68a,#e2ad24);color:#183326;font-size:25px}
+.ctrl.active{color:var(--gold)}
+.panel-buttons{display:flex;gap:10px;margin:13px 0}
+.panel-buttons button,.utility button{flex:1;border:1px solid var(--gold);border-radius:14px;padding:13px 8px;background:#064532;color:white;font-weight:bold}
+.volume{display:flex;align-items:center;gap:10px;margin:16px 2px}
+.volume input{flex:1}
+.wave{text-align:center;color:#54d88d;font-size:25px;letter-spacing:5px;margin:18px 0}
+.footer{text-align:center;color:#9bb8a7;font-size:11px;padding:8px}
+.drawer{position:absolute;z-index:5;top:0;bottom:0;width:min(88%,390px);background:linear-gradient(160deg,#07513a,#00251c);box-shadow:0 0 35px #0009;transition:transform .32s ease;overflow-y:auto;padding:18px 16px 28px;visibility:hidden}
+.drawer.left{left:0;transform:translateX(-105%);border-right:1px solid #caa844}
+.drawer.right{right:0;transform:translateX(105%);border-left:1px solid #caa844}
+.drawer.open{transform:translateX(0);visibility:visible}
+.drawer-head{display:flex;align-items:center;justify-content:space-between;margin:3px 0 18px}
+.drawer-head h2{font-size:22px;margin:0}
+.close{width:39px;height:39px;border-radius:12px;border:1px solid var(--gold);background:#003b2d;color:white;font-size:23px}
+.scrim{position:absolute;z-index:4;inset:0;background:#0009;opacity:0;visibility:hidden;transition:opacity .25s}
+.scrim.show{opacity:1;visibility:visible}
+.eq-switch{display:flex;align-items:center;justify-content:space-between;padding:13px;border:1px solid #348766;border-radius:13px;background:#003b2d;margin-bottom:15px}
+.eq-row{margin:15px 0}
+.eq-row label{display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px}
+.presets{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:15px 0}
+.presets button{border:1px solid #6ca88c;background:#064532;color:white;border-radius:20px;padding:10px 3px}
+.presets button.selected{background:var(--gold);color:#17291f;border-color:var(--gold)}
+.reset{width:100%;padding:12px;border:1px solid var(--gold);border-radius:13px;background:#064532;color:white;margin-top:10px}
+.playlist-sub{text-align:center;color:#e6d5a1;font-size:13px;margin:-8px 0 15px}
+#playlist{display:flex;flex-direction:column;gap:8px}
+.track{display:flex;align-items:center;gap:10px;padding:9px;border:1px solid #286b4d;border-radius:12px;background:#003b2d}
+.track img{width:48px;height:48px;object-fit:cover;border-radius:8px;background:#24533e}
+.track-info{flex:1;min-width:0}
+.track-info strong{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.track-info small{display:block;color:#c7d9ce;font-size:11px;margin-top:4px}
+.track-play,.track-delete{border:1px solid #c9a847;background:transparent;color:var(--gold);border-radius:50%;width:34px;height:34px}
+.track.current{border-color:var(--gold);background:#0b5a40}
+.utility{display:flex;gap:8px;margin-top:14px}
+.utility button{font-size:12px;padding:12px 5px}
+.utility .add{background:var(--gold);color:#17291f}
+.empty{text-align:center;color:#cbdcd2;padding:28px 10px;border:1px dashed #63977d;border-radius:13px}
+input[type=file]{display:none}
+@media(max-height:700px){.cover{width:175px;height:175px}.controls{margin:10px 0 13px}.avatar{width:50px;height:50px}}
+</style>
+</head>
+<body>
+<div class="app">
+ <main class="main" id="mainScreen">
+  <header class="topbar">
+   <button class="icon-btn" id="openEq" aria-label="Buka Equalizer">☷</button>
+   <div class="brand">
+    <img class="avatar" src="aira.png" alt="Aira">
+    <div><h1>AIRA <span>MP3</span></h1><p>Music Player</p></div>
+   </div>
+   <button class="icon-btn" id="openPlaylist" aria-label="Buka Playlist">♫</button>
+  </header>
+  <div class="gold-line"></div>
+  <img id="art" class="cover" src="cover.jpg" alt="Sampul lagu">
+  <div class="song"><h2 id="title">Selamat Datang di AIRA MP3</h2><p id="artist">Pilih lagu dari playlist</p></div>
+  <div class="seek">
+   <input id="seek" type="range" min="0" max="100" value="0">
+   <div class="times"><span id="currentTime">00:00</span><span id="duration">00:00</span></div>
+  </div>
+  <div class="controls">
+   <button class="ctrl" id="shuffle" title="Acak">🔀</button>
+   <button class="ctrl" id="prev" title="Sebelumnya">⏮</button>
+   <button class="ctrl primary" id="playPause" title="Putar/Jeda">▶</button>
+   <button class="ctrl" id="stop" title="Stop">■</button>
+   <button class="ctrl" id="next" title="Berikutnya">⏭</button>
+   <button class="ctrl" id="repeat" title="Ulangi">🔁</button>
+  </div>
+  <div class="panel-buttons">
+   <button id="playlistButton">♫ Playlist</button>
+   <button id="eqButton">☷ Equalizer</button>
+  </div>
+  <div class="volume"><span>🔊</span><input id="volume" type="range" min="0" max="1" step="0.01" value="1"><span id="volumeValue">100%</span></div>
+  <div class="wave">▂ ▄ ▆ ▇ ▆ ▄ ▂ ▄ ▆</div>
+  <div class="footer">AIRA MP3 • Music Player</div>
+ </main>
+
+ <div class="scrim" id="scrim"></div>
+
+ <aside class="drawer left" id="eqDrawer" aria-hidden="true">
+  <div class="drawer-head"><h2>☷ Equalizer</h2><button class="close" id="closeEq">×</button></div>
+  <label class="eq-switch"><span>Aktifkan Equalizer</span><input id="eqToggle" type="checkbox"></label>
+  <div id="eqControls">
+   <div class="eq-row"><label>60 Hz <span id="eqValue0">0 dB</span></label><input data-band="0" type="range" min="-12" max="12" value="0"></div>
+   <div class="eq-row"><label>230 Hz <span id="eqValue1">0 dB</span></label><input data-band="1" type="range" min="-12" max="12" value="0"></div>
+   <div class="eq-row"><label>910 Hz <span id="eqValue2">0 dB</span></label><input data-band="2" type="range" min="-12" max="12" value="0"></div>
+   <div class="eq-row"><label>3.6 kHz <span id="eqValue3">0 dB</span></label><input data-band="3" type="range" min="-12" max="12" value="0"></div>
+   <div class="eq-row"><label>14 kHz <span id="eqValue4">0 dB</span></label><input data-band="4" type="range" min="-12" max="12" value="0"></div>
+  </div>
+  <div class="presets">
+   <button data-preset="normal" class="selected">Normal</button><button data-preset="vocal">Vokal</button><button data-preset="pop">Pop</button>
+   <button data-preset="rock">Rock</button><button data-preset="bass">Bass</button><button data-preset="classical">Klasik</button>
+  </div>
+  <button class="reset" id="eqReset">↻ Reset Equalizer</button>
+ </aside>
+
+ <aside class="drawer right" id="playlistDrawer" aria-hidden="true">
+  <div class="drawer-head"><h2>♫ Playlist</h2><button class="close" id="closePlaylist">×</button></div>
+  <div class="playlist-sub" id="playlistCount">Daftar lagu</div>
+  <div id="playlist"><div class="empty">Belum ada lagu. Tambahkan audio atau scan perangkat.</div></div>
+  <div class="utility">
+   <button class="add" id="manualAdd">＋ Tambah Audio</button>
+   <button id="scanAudio">▣ Scan Audio</button>
+  </div>
+  <div class="utility">
+   <button id="folderAdd">▤ Tambah Folder</button>
+   <button id="clearPlaylist">Hapus Playlist</button>
+  </div>
+  <input id="fileInput" type="file" accept="audio/*" multiple>
+  <input id="folderInput" type="file" accept="audio/*" webkitdirectory multiple>
+ </aside>
+ <audio id="audio" preload="metadata"></audio>
+</div>
+<script src="app.js"></script>
+</body>
+</html>
