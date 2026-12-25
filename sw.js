@@ -1,4 +1,4 @@
-const CACHE_NAME = "aira-mp3-v1";
+const CACHE_NAME = "aira-mp3-v2";
 
 const CORE_FILES = [
   "./",
